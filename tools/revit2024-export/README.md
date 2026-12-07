@@ -1,0 +1,11 @@
+# Experimental BimGo export for Revit 2024
+
+This separate add-in exports visible host-model geometry from the active Revit 2024 3D view, with an option to include all loaded top-level Revit links. Revit extracts triangles on its API thread; a separate .NET 8 helper uses the existing BimGo.Core writer and reader to produce and verify the `.bimgo` file. It does not alter the model or the original BimGo source.
+
+In Revit 2024 open a model, activate a 3D view, and choose **Add-Ins → External Tools → BimGo 2024 Export (Experimental)**. Select the output path and wait for the result dialog. Open the saved `.bimgo` in BimGo.
+
+Scope: host-model visible geometry and, if selected, geometry from all loaded top-level Revit link instances, transformed to their placed positions and marked as links in BimGo. The host view's visibility, linked-view settings, phases and section box do not filter geometry inside links; hidden or out-of-view link content may appear. Unloaded and nested links are skipped and reported. All geometry is grey; materials, textures, rooms, parameters, levels, live sessions and pushing edits to Revit are not implemented. Element extraction errors are counted and shown in the result dialog; the output may therefore be incomplete. This is an experimental walkthrough export, not a full port of the original add-in. Large models may use significant memory. Save a copy of important output files before testing.
+
+Build the bridge with `dotnet build Bridge/Bridge.csproj -c Release` and publish the helper with `dotnet publish Writer/Writer.csproj -c Release`. The helper needs the .NET 8 runtime. The local test package is staged in `artifacts/revit2024-export-package`; `install-test.ps1` installs only when Revit 2024 is closed and no earlier installation exists.
+
+Offline validation: the bridge compiled against this machine's Revit 2024 API. A synthetic model with host geometry and two separately identified link instances was written to a `.bimgo` file and read back by BimGo.Core; the links and element associations were inspected. A failed conversion preserved an existing output file. These checks do not establish that Revit loads the command or that real linked geometry is placed correctly; live-host validation is required.
